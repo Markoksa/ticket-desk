@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Tickets{% endblock %}
+{% block body %}
+<div class="card"><form method="get" action="/tickets" class="row">
+  <select name="status" style="width:auto">{% for v, l in (("live","Open and pending"),("open","Open"),("pending","Waiting for customer"),("closed","Closed"),("all","All")) %}<option value="{{ v }}" {{ "selected" if status == v }}>{{ l }}</option>{% endfor %}</select>
+  <select name="assignee" style="width:auto"><option value="">Anyone</option><option value="me" {{ "selected" if assignee == "me" }}>Mine</option><option value="none" {{ "selected" if assignee == "none" }}>Unassigned</option></select>
+  <select name="workspace" style="width:auto"><option value="">All servers</option>{% for w in workspaces %}<option value="{{ w['key'] }}" {{ "selected" if workspace == w['key'] }}>{{ w["name"] }} ({{ w["platform"] }})</option>{% endfor %}</select>
+  <input type="text" name="q" value="{{ q }}" placeholder="Search" style="width:200px"><button>Filter</button></form></div>
+<div class="card"><h1>Tickets</h1>
+{% if rows %}<table class="tkt"><tr><th>#</th><th>Subject</th><th>Customer</th><th>Server</th><th>Status</th><th>Priority</th><th>Reply SLA</th><th>Agent</th></tr>
+{% for t, sla in rows %}<tr><td><a href="/tickets/{{ t['id'] }}">{{ t["id"] }}</a></td><td><a href="/tickets/{{ t['id'] }}">{{ t["subject"] }}</a>{% if t["tags"] %}<div class="muted">{{ t["tags"] }}</div>{% endif %}</td>
+<td>{{ t["user_name"] }}</td><td>{{ t["workspace_name"] }}</td><td><span class="pill {{ t['status'] }}">{{ t["status"] }}</span></td><td><span class="pill {{ t['priority'] }}">{{ t["priority"] }}</span></td>
+<td>{% if sla.state == "ok" %}<span class="pill ok">{{ sla.minutes_left|minutes }} left</span>{% elif sla.state == "none" %}-{% else %}<span class="pill {{ sla.state }}">{{ sla.state }}</span>{% endif %}</td>
+<td>{{ t["assignee_name"] or "unassigned" }}</td></tr>{% endfor %}</table>
+{% else %}<p class="muted">No tickets match. When a customer writes to the Telegram bot or uses /ticket in Discord, it shows up here.</p>{% endif %}</div>
+{% endblock %}

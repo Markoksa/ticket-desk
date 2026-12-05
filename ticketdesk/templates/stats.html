@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Stats{% endblock %}
+{% block body %}
+<div class="card stats">
+  <div class="stat"><b>{{ s.total }}</b>tickets</div>
+  <div class="stat"><b>{{ s.by_status["open"] }}</b>open</div><div class="stat"><b>{{ s.by_status["pending"] }}</b>waiting</div><div class="stat"><b>{{ s.by_status["closed"] }}</b>closed</div>
+  <div class="stat"><b>{{ s.unassigned_live }}</b>unassigned</div>
+</div>
+<div class="card stats">
+  <div class="stat"><b>{{ s.avg_first_response_min|minutes }}</b>avg first reply</div>
+  <div class="stat"><b>{{ s.avg_resolution_min|minutes }}</b>avg resolution</div>
+  <div class="stat"><b>{% if s.sla_breach_pct is not none %}{{ "%.0f"|format(s.sla_breach_pct) }}%{% else %}-{% endif %}</b>replies past SLA</div>
+  <div class="stat"><b>{% if s.csat is not none %}{{ "%.1f"|format(s.csat) }} / 5{% else %}-{% endif %}</b>customer rating ({{ s.rated }})</div>
+</div>
+<div class="card"><h2>Agents</h2><table><tr><th>Agent</th><th>Live tickets</th><th>Closed</th></tr>{% for a in s.per_agent %}<tr><td>{{ a["username"] }}</td><td>{{ a["live"] }}</td><td>{{ a["closed"] }}</td></tr>{% endfor %}</table></div>
+<div class="card"><h2>Servers</h2><table><tr><th>Server</th><th>Platform</th><th>Tickets</th></tr>{% for w in s.per_workspace %}<tr><td>{{ w["name"] }}</td><td>{{ w["platform"] }}</td><td>{{ w["tickets"] }}</td></tr>{% endfor %}</table></div>
+<div class="card"><h2>Last 14 days</h2>{% if s.per_day %}<table>{% for day, n in s.per_day %}<tr><td>{{ day }}</td><td>{{ n }}</td></tr>{% endfor %}</table>{% else %}<p class="muted">No tickets yet.</p>{% endif %}</div>
+{% endblock %}

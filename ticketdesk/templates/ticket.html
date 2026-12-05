@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Ticket #{{ t["id"] }}{% endblock %}
+{% block body %}
+<div class="card">
+  <div class="row"><h1 style="margin:0;margin-right:auto">#{{ t["id"] }} {{ t["subject"] }}</h1><span class="pill {{ t['status'] }}">{{ t["status"] }}</span><span class="pill {{ t['priority'] }}">{{ t["priority"] }}</span></div>
+  <p class="muted">{{ t["user_name"] }} on {{ workspace["name"] if workspace else t["workspace"] }} ({{ t["platform"] }}) &middot; opened {{ t["created_at"]|stamp }}{% if t["tags"] %} &middot; {{ t["tags"] }}{% endif %}
+  {% if sla.state == "ok" %} &middot; reply due in {{ sla.minutes_left|minutes }}{% elif sla.state in ("met", "breached") %} &middot; first reply SLA {{ sla.state }}{% endif %}{% if t["rating"] %} &middot; rated {{ t["rating"] }}/5{% endif %}</p>
+  {% if not bot_running %}<div class="error">The {{ t["platform"] }} bot is not running in this process, so replies cannot reach the customer.</div>{% endif %}
+  <div class="row">
+    <form method="post" action="/tickets/{{ t['id'] }}/assign" class="row"><input type="hidden" name="csrf" value="{{ csrf }}">
+      <select name="agent_id" style="width:auto"><option value="">Unassigned</option>{% for a in agents %}<option value="{{ a['id'] }}" {{ "selected" if t["assignee_id"] == a["id"] }}>{{ a["username"] }}</option>{% endfor %}</select><button class="ghost">Assign</button></form>
+    <form method="post" action="/tickets/{{ t['id'] }}/priority" class="row"><input type="hidden" name="csrf" value="{{ csrf }}">
+      <select name="priority" style="width:auto">{% for p in priorities %}<option {{ "selected" if t["priority"] == p }}>{{ p }}</option>{% endfor %}</select><button class="ghost">Set priority</button></form>
+    {% if t["status"] == "closed" %}<form method="post" action="/tickets/{{ t['id'] }}/reopen"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="ghost">Reopen</button></form>
+    {% else %}<form method="post" action="/tickets/{{ t['id'] }}/close"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="danger">Close ticket</button></form>{% endif %}
+  </div>
+</div>
+<div class="card"><h2>Conversation</h2>
+{% for m in messages %}<div class="msg {{ m['kind'] }}"><small>{{ m["author"] }}{% if m["kind"] == "note" %} (internal note){% endif %} &middot; {{ m["ts"]|stamp }}{% if not m["delivered"] %} &middot; <b>NOT delivered</b>{% endif %}</small>{{ m["body"] }}</div>{% endfor %}</div>
+{% if t["status"] != "closed" %}
+<div class="card"><h2>Reply</h2>
+{% if suggestion and not prefill %}<p class="muted">Suggested saved reply: <a href="/tickets/{{ t['id'] }}/canned/{{ suggestion['id'] }}">{{ suggestion["title"] }}</a></p>{% endif %}
+{% if canned %}<p class="muted">Saved replies: {% for c in canned %}<a href="/tickets/{{ t['id'] }}/canned/{{ c['id'] }}">{{ c["title"] }}</a>{{ ", " if not loop.last }}{% endfor %}</p>{% endif %}
+<form method="post" action="/tickets/{{ t['id'] }}/reply"><input type="hidden" name="csrf" value="{{ csrf }}">
+<textarea name="body" required>{{ prefill or "" }}</textarea>
+<label class="check"><input type="checkbox" name="internal" value="1"> Internal note (the customer will not see it)</label>
+<p><button>Send</button></p></form></div>
+{% endif %}
+{% endblock %}

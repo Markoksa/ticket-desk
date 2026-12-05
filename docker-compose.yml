@@ -1,0 +1,9 @@
+services:
+  ticket-desk:
+    build: .
+    env_file: .env
+    ports: ["8080:8080"]
+    volumes: ["ticketdesk-data:/data"]
+    restart: unless-stopped
+volumes:
+  ticketdesk-data:

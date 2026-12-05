@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="split"><div class="form"><div class="box card narrow"><h1>Agent login</h1>
+{% if error %}<div class="error">{{ error }}</div>{% endif %}
+<form method="post" action="/login"><input type="hidden" name="csrf" value="{{ csrf }}">
+<label>Username</label><input type="text" name="username" required autofocus>
+<label>Password</label><input type="password" name="password" required>
+<p><button>Log in</button></p></form></div></div><div class="art"><h2>// support inbox for Discord and Telegram</h2><p class="big">Every customer message, one calm queue.</p>
+<div class="tk"><i style="background:#dc2626"></i><b>#142</b> Payment failed twice<span class="t">SLA 12m</span></div>
+<div class="tk"><i style="background:#fb923c"></i><b>#141</b> Can't log in on mobile<span class="t">SLA 41m</span></div>
+<div class="tk"><i style="background:#4ade80"></i><b>#139</b> Thanks, that fixed it<span class="t">closed</span></div>
+<div class="tk"><i style="background:#a8a29e"></i><b>#138</b> Feature request: dark mode<span class="t">low</span></div></div></div>
+{% endblock %}
