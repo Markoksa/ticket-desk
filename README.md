@@ -1,6 +1,8 @@
 # ticket-desk
 
-A support-ticket bot for **Discord and Telegram** with one shared web panel. Customers write to the bot, your team answers from the panel, and every reply goes back to the customer on the platform they used. One process, one SQLite file.
+Support tickets for Discord and Telegram in one panel. Customers write to the bot, your team answers from the panel, and every reply goes back to the channel they used. One process, one SQLite file.
+
+[![tests](https://github.com/Markoksa/ticket-desk/actions/workflows/tests.yml/badge.svg)](https://github.com/Markoksa/ticket-desk/actions/workflows/tests.yml) ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-0d1117?style=flat-square&logo=python&logoColor=7fd9bd) ![Docker](https://img.shields.io/badge/docker-ready-0d1117?style=flat-square&logo=docker&logoColor=7fd9bd) ![MIT license](https://img.shields.io/badge/license-MIT-0d1117?style=flat-square)
 
 ![ticket view](docs/ticket.png)
 
@@ -56,3 +58,7 @@ python -m pytest
 - **Tested for real**: the full server in a headless Chrome. It ran with the Telegram bot talking over HTTP to a local stand-in for the Telegram Bot API. Three customers wrote in, tickets appeared, a canned reply was filled in, sent from the panel and arrived at the right chat, in light, dark and phone width.
 - **Not tested against the real services**: the real Telegram servers and a real Discord gateway. The slash commands and thread relay are written against discord.py but were not run in a live server. Treat the Discord side as untested until you try it once.
 - Docker files are written but were not built here.
+
+## License
+
+MIT
